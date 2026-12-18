@@ -1,0 +1,17 @@
+# 실행하면 생기는 데이터 — 설정(텔레그램 토큰·한국투자증권 앱 키), 포지션, 기록 DB가 들어 있음. 절대 올리지 말 것
+data/
+
+# 빌드 결과물 (배포 zip 은 GitHub Releases 에 올림)
+dist/
+build/dist/
+build/work/
+*.spec
+.buildenv/
+
+# 파이썬 캐시·로그
+__pycache__/
+*.pyc
+*.log
+
+# v1.0 옛 화면 (더 이상 안 씀)
+old_web/

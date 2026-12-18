@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F6F1E7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>토마곰 김프 대시보드</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- 위쪽 시세 띠 -->
+<div class="strip">
+  <div class="strip-in">
+    <div class="st" data-tip="원/달러 현물 환율 (실시간)"><span class="st-l">환율</span><b class="num" id="vFx">—</b></div>
+    <div class="st" id="stFut" data-tip="KRX 미국달러선물 근월물 · 무료 공개 시세라 20분 늦습니다"><span class="st-l">달러선물</span><b class="num" id="vFut">—</b><span class="st-s" id="vFutS"></span></div>
+    <div class="st" data-tip="업비트 USDT 원화가 (매수·매도 호가 중간)"><span class="st-l">테더 업비트</span><b class="num" id="vUp">—</b><span class="st-s num" id="vUpP"></span></div>
+    <div class="st" data-tip="빗썸 USDT 원화가 (매수·매도 호가 중간)"><span class="st-l">테더 빗썸</span><b class="num" id="vBt">—</b></div>
+    <a class="st" href="#/" data-tip="비트코인 김프 (환율 기준) · 최근 1년 중 위치"><span class="st-l">BTC 김프</span><b class="num" id="vBtc">—</b><span class="st-s" id="vBtcP"></span></a>
+    <div class="st-right"><span class="feeds" id="feedDots"></span><span class="clock num" id="clock">--:--:--</span></div>
+  </div>
+</div>
+
+<!-- 머리글 -->
+<header class="hdr">
+  <div class="hdr-in">
+    <a class="logo" href="#/"><img src="favicon.svg" alt=""><span>토마곰 <b>김프</b></span></a>
+    <nav class="nav" id="nav">
+      <a href="#/" data-r="home">대시보드</a>
+      <a href="#/coins" data-r="coins">코인 김프</a>
+      <a href="#/fx" data-r="fx">환율·테더</a>
+      <a href="#/pos" data-r="pos">내 포지션<i class="cnt" id="posCnt" hidden></i></a>
+      <a href="#/alerts" data-r="alerts">알림<i class="cnt red" id="bellCnt" hidden></i></a>
+    </nav>
+    <div class="hdr-act">
+      <button class="ib" id="btnSound" data-tip="알림 소리 (M)"><svg viewBox="0 0 24 24"><path id="soundIcon" d=""/></svg></button>
+      <button class="ib" id="btnTheme" data-tip="밝게 / 어둡게"><svg viewBox="0 0 24 24"><path id="themeIcon" d=""/></svg></button>
+      <button class="ib hide-m" id="btnPhone" data-tip="휴대폰으로 보기"><svg viewBox="0 0 24 24"><path d="M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm0 2v14h8V4H8Zm4 15.2a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z"/></svg></button>
+      <button class="ib" id="btnSettings" data-tip="설정"><svg viewBox="0 0 24 24"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-1.7-1L15 3.4h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.4-1-2 3.4L6.6 11a7.6 7.6 0 0 0 0 2l-2 1.6 2 3.4 2.4-1c.5.4 1.1.7 1.7 1l.4 2.6h4l.4-2.6c.6-.3 1.2-.6 1.7-1l2.4 1 2-3.4-2-1.6ZM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Z" transform="translate(-1 0)"/></svg></button>
+    </div>
+  </div>
+</header>
+
+<div class="banner danger" id="bnDisc" hidden></div>
+<div class="banner warn" id="bnHold" hidden></div>
+
+<main class="main">
+
+  <!-- ───────── 대시보드 ───────── -->
+  <section class="view" data-view="home">
+    <div class="grid">
+      <div class="card span8 chart-card">
+        <div class="card-h">
+          <div><h2>비트코인 김프</h2><p class="sub" id="hcSub">—</p></div>
+          <div class="tools">
+            <div class="seg sm" id="hcBasis"><button data-v="fx">환율 기준</button><button data-v="tether">테더 기준</button></div>
+            <div class="seg sm" id="hcRange"><button data-v="1d">24시간</button><button data-v="30d">1개월</button><button data-v="90">3개월</button><button data-v="365">1년</button><button data-v="all">전체</button></div>
+          </div>
+        </div>
+        <div class="chart" id="hcChart" style="height:330px"></div>
+        <div class="legend" id="hcLegend"></div>
+      </div>
+      <div class="span4 stack">
+        <div class="card now-card">
+          <div class="lbl">지금 비트코인 김프 <span class="pill" id="hnBasis">환율 기준</span></div>
+          <div class="big num" id="hnVal">—</div>
+          <div class="now-rows">
+            <div><span>테더 기준</span><b class="num" id="hnT">—</b></div>
+            <div><span>BTC 테더값</span><b class="num" id="hnTv">—</b></div>
+            <div><span>원/달러 환율</span><b class="num" id="hnFx">—</b></div>
+          </div>
+        </div>
+        <div class="card dark quick">
+          <div class="lbl">지금 <b id="hqAmt">1,000만원</b>으로 BTC 들어가면</div>
+          <dl class="qk">
+            <dt>진입 김프 <small>호가 기준</small></dt><dd class="num" id="hqIn">—</dd>
+            <dt>바로 나올 때 손익 <small>수수료 포함</small></dt><dd class="num" id="hqRt">—</dd>
+            <dt>펀딩 하루 <small>숏 기준</small></dt><dd class="num" id="hqF">—</dd>
+          </dl>
+          <button class="btn butter full" id="hqOpen">BTC 차트·계산기 열기 →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-title"><h3>김프 지표</h3><span>지금 김프가 어디쯤인지 한눈에</span></div>
+    <div class="grid">
+      <div class="card span3 ind">
+        <div class="lbl">지금 김프의 위치</div>
+        <div class="big2 num" id="iPos">—</div>
+        <div class="track"><span class="track-band" id="iBand"></span><i id="iDot"></i></div>
+        <div class="track-l"><span id="iLo">1년 최저 —</span><span id="iHi">최고 —</span></div>
+        <p class="note">최근 1년 매일의 BTC 김프(환율 기준)와 비교한 위치</p>
+      </div>
+      <div class="card span3 ind">
+        <div class="lbl">평균 김프 <span class="pill ghost">환율 기준</span></div>
+        <dl class="avg" id="iAvg"><dt>최근 7일</dt><dd>—</dd><dt>최근 30일</dt><dd>—</dd><dt>최근 1년</dt><dd>—</dd></dl>
+        <p class="note" id="iAvgNote">일별 종가로 계산</p>
+      </div>
+      <div class="card span3 ind">
+        <div class="lbl">테더 프리미엄 <span class="pill ghost" id="iPremEx">업비트</span></div>
+        <div class="big2 num" id="iPrem">—</div>
+        <div class="spark" id="iPremSpark"></div>
+        <p class="note" id="iPremNote">테더 원화가 ÷ 환율 − 1</p>
+      </div>
+      <div class="card span3 ind hl">
+        <div class="lbl">테더 − 달러선물 <span class="pill ghost">테더·선물 매매</span></div>
+        <div class="big2 num" id="iTf">—</div>
+        <div class="kv2" id="iTfKv"></div>
+        <a class="more" href="#/fx">환율·테더 자세히 →</a>
+      </div>
+    </div>
+
+    <div class="sec-title"><h3>코인별 김프 한눈에</h3><span id="hlNote">헷지 가능 · 거래대금 10억 이상 · 위험 코인 제외</span><a class="more" href="#/coins">전체 보기 →</a></div>
+    <div class="grid">
+      <div class="card span4 list-card"><div class="lc-h">진입김프 낮은 코인<small>들어가기 좋은 쪽</small></div><div class="lc" id="hlLow"></div></div>
+      <div class="card span4 list-card"><div class="lc-h">김프 높은 코인<small>정리하기 좋은 쪽</small></div><div class="lc" id="hlHigh"></div></div>
+      <div class="card span4 list-card"><div class="lc-h">펀딩 받는 코인<small>숏이 받는 하루 펀딩</small></div><div class="lc" id="hlFund"></div></div>
+    </div>
+    <div id="hPos"></div>
+  </section>
+
+  <!-- ───────── 코인 김프 ───────── -->
+  <section class="view" data-view="coins">
+    <div class="card toolbar">
+      <div class="tb-row">
+        <div class="pair">
+          <span class="pl">국내</span>
+          <div class="seg" id="segDom"><button data-v="upbit">업비트</button><button data-v="bithumb">빗썸</button></div>
+          <span class="swap">⇄</span>
+          <span class="pl">해외 선물</span>
+          <div class="seg" id="segOvs"><button data-v="binance">바이낸스</button><button data-v="bybit">바이비트</button><button data-v="okx">OKX</button></div>
+        </div>
+        <div class="seg" id="segBasis" data-tip="테더 기준: 국내 USDT 원화가로 계산 (실제 손익 기준) · 환율 기준: 원/달러 환율로 계산 (뉴스에서 말하는 김프)"><button data-v="tether">테더 기준</button><button data-v="fx">환율 기준</button></div>
+      </div>
+      <div class="tb-row">
+        <label class="search"><svg viewBox="0 0 24 24"><path d="M10 3a7 7 0 0 1 5.6 11.2l5 5-1.4 1.4-5-5A7 7 0 1 1 10 3Zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10Z"/></svg><input id="search" placeholder="코인 검색  /" autocomplete="off"></label>
+        <div class="chips">
+          <button class="chip" data-f="onlyHedge" data-tip="해외 USDT 무기한 선물이 있는 코인만">헷지 가능만</button>
+          <button class="chip" data-f="hideWarn" data-tip="유의·주의·입출금 이상·매핑 의심 코인 숨김">위험 코인 숨김</button>
+          <button class="chip" data-f="onlyFav">★ 즐겨찾기만</button>
+        </div>
+        <label class="selbox">거래대금
+          <select id="minVol"><option value="0">전체</option><option value="1000000000">10억↑</option><option value="5000000000">50억↑</option><option value="10000000000">100억↑</option><option value="50000000000">500억↑</option></select>
+        </label>
+        <span class="count" id="rowCount"></span>
+      </div>
+    </div>
+    <div class="card tbl-card">
+      <div class="tbl" id="tbl"><div class="thead" id="thead"></div><div class="tbody" id="tbody"><div id="rows"></div></div><div class="empty" id="tblEmpty" hidden>조건에 맞는 코인이 없습니다</div></div>
+    </div>
+    <p class="foot-note">진입김프 = 국내 매도 1호가로 사고 해외 매수 1호가에 숏 칠 때 · 탈출김프 = 반대로 정리할 때 · 코인을 누르면 차트와 계산기가 열립니다</p>
+  </section>
+
+  <!-- ───────── 환율·테더 ───────── -->
+  <section class="view" data-view="fx">
+    <div class="fx-stats">
+      <div class="card stat"><div class="lbl">원/달러 환율 <span class="pill ghost">현물 · 실시간</span></div><div class="v num" id="fxSpot">—</div><div class="s" id="fxSpotS"></div></div>
+      <div class="card stat"><div class="lbl">달러선물 <span class="pill warn" id="fxFutB">KRX 근월 · 20분 지연</span></div><div class="v num" id="fxFut">—</div><div class="s" id="fxFutS"></div></div>
+      <div class="card stat"><div class="lbl"><span id="fxEstL">지금 선물가 추정</span> <span class="pill ghost" id="fxEstB" data-tip="지금 현물 + (20분 전 선물 − 20분 전 현물). 선물과 현물의 차이(베이시스)는 천천히 움직인다는 가정입니다">현물 + 베이시스</span></div><div class="v num" id="fxEst">—</div><div class="s" id="fxEstS"></div></div>
+      <div class="card stat"><div class="lbl">테더 <span class="pill ghost" id="fxUEx">업비트</span></div><div class="v num" id="fxU">—</div><div class="s" id="fxUS"></div></div>
+      <div class="card stat hl"><div class="lbl">테더 − 달러선물</div><div class="v num" id="fxTf">—</div><div class="s" id="fxTfS"></div></div>
+    </div>
+    <div class="grid">
+      <div class="card span8 chart-card">
+        <div class="card-h">
+          <div><h2>테더 · 환율 · 달러선물</h2><p class="sub" id="fcSub">원/USDT · 원/달러</p></div>
+          <div class="tools"><div class="seg sm" id="fxRange"><button data-v="1d">24시간</button><button data-v="7d">7일</button><button data-v="30d">30일</button><button data-v="365">1년</button><button data-v="all">전체</button></div></div>
+        </div>
+        <div class="chart" id="fxChart" style="height:320px"></div>
+        <div class="legend" id="fxLegend"></div>
+      </div>
+      <div class="card span4 chart-card">
+        <div class="card-h"><div><h2>테더 프리미엄</h2><p class="sub" id="fpSub">테더 ÷ 환율 − 1</p></div></div>
+        <div class="big2 num" id="fpNow">—</div>
+        <div class="sub" id="fpPct">&nbsp;</div>
+        <div class="chart" id="fpChart" style="height:210px"></div>
+        <div class="legend" id="fpLegend"></div>
+      </div>
+    </div>
+    <div class="sec-title"><h3>테더 + 달러선물 계산기</h3><span>테더를 사고 같은 금액만큼 달러선물을 팔면, 환율이 어디로 가든 '테더 − 선물' 차이만 손익이 됩니다</span></div>
+    <div class="grid">
+      <div class="card span8" id="tfCalc"></div>
+      <div class="card span4 dark explain">
+        <div class="lbl">테더 + 달러선물, 이렇게 봅니다</div>
+        <ol>
+          <li><b>테더가 싸 보일 때</b> (테더 − 선물 차이가 평소보다 작거나 마이너스) → 테더 매수 + 달러선물 매도.</li>
+          <li><b>차이가 다시 벌어지면</b> 테더 매도 + 선물 매수로 정리. 벌어진 만큼 × 1만 달러 × 계약 수가 수익.</li>
+          <li>환율이 오르든 내리든 두 다리가 서로 상쇄돼 <b>차이만</b> 남습니다.</li>
+        </ol>
+        <div class="warn-list">
+          <div id="fxDelayNote">· 달러선물 무료 시세는 <b>20분 지연</b>입니다. 설정에서 <a href="#" class="link" data-open-kis>한국투자증권 앱 키</a>를 넣으면 실시간 체결·호가로 바뀝니다.</div>
+          <div>· 근월물 만기(매월 셋째 월요일) 전에 다음 달로 넘기는 비용(롤오버)을 계산에 넣으세요.</div>
+          <div>· 선물은 증거금 거래입니다. 증거금률은 증권사마다 다릅니다.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────── 내 포지션 ───────── -->
+  <section class="view" data-view="pos">
+    <div class="sec-title top">
+      <h3>내 포지션</h3><span id="posSum"></span>
+      <div class="right"><button class="btn" id="btnAddTf">+ 테더·달러선물</button><button class="btn ink" id="btnAddPos">+ 코인 김프</button></div>
+    </div>
+    <div class="pos-grid" id="posGrid"></div>
+  </section>
+
+  <!-- ───────── 알림 ───────── -->
+  <section class="view" data-view="alerts">
+    <div class="grid">
+      <div class="card span7"><div class="card-h"><div><h2>알림 규칙</h2><p class="sub">조건이 맞으면 화면·소리·텔레그램으로 알려 줍니다</p></div></div><div id="rulesPane"></div></div>
+      <div class="card span5"><div class="card-h"><div><h2>알림 기록</h2><p class="sub">최근 200개</p></div></div><div id="logPane"></div></div>
+    </div>
+  </section>
+</main>
+
+<!-- 휴대폰 아래 탭 -->
+<nav class="mnav" id="mnav">
+  <a href="#/" data-r="home"><svg viewBox="0 0 24 24"><path d="M4 13h6V4H4v9Zm0 7h6v-5H4v5Zm10 0h6v-9h-6v9Zm0-16v5h6V4h-6Z"/></svg>대시보드</a>
+  <a href="#/coins" data-r="coins"><svg viewBox="0 0 24 24"><path d="M3 5h18v2H3V5Zm0 6h18v2H3v-2Zm0 6h18v2H3v-2Z"/></svg>코인</a>
+  <a href="#/fx" data-r="fx"><svg viewBox="0 0 24 24"><path d="M11.8 10.9c-2.3-.6-3-1.2-3-2.1 0-1.1 1-1.8 2.7-1.8 1.8 0 2.4.8 2.5 2.1h2.2c-.1-1.7-1.1-3.3-3.2-3.8V3h-3v2.2C8.1 5.6 6.5 6.9 6.5 8.8c0 2.3 1.9 3.4 4.6 4.1 2.5.6 3 1.5 3 2.4 0 .7-.5 1.8-2.7 1.8-2 0-2.8-.9-2.9-2.1H6.3c.1 2.2 1.8 3.5 3.7 3.9V21h3v-2.1c1.9-.4 3.4-1.5 3.4-3.6 0-2.8-2.4-3.8-4.6-4.4Z"/></svg>환율</a>
+  <a href="#/pos" data-r="pos"><svg viewBox="0 0 24 24"><path d="M4 4h16v4H4V4Zm0 6h16v10H4V10Zm3 3v4h4v-4H7Z"/></svg>포지션</a>
+  <a href="#/alerts" data-r="alerts"><svg viewBox="0 0 24 24"><path d="M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2Zm6-6V11a6 6 0 0 0-5-5.9V4a1 1 0 1 0-2 0v1.1A6 6 0 0 0 6 11v5l-2 2v1h16v-1l-2-2Z"/></svg>알림</a>
+</nav>
+
+<!-- 코인 상세 (오른쪽에서 열림) -->
+<div class="drawer-back" id="drawerBack" hidden></div>
+<aside class="drawer" id="drawer" aria-hidden="true"><div class="drawer-in" id="detail"></div></aside>
+
+<div class="toasts" id="toasts"></div>
+<div class="modal-back" id="modalBack" hidden><div class="modal" id="modal" role="dialog"></div></div>
+<div class="tooltip" id="tooltip" hidden></div>
+
+<script src="util.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
